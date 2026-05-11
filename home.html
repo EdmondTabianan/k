@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <title>Happy Birthday 🎂 | Home</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ffd89b 0%, #c7e9fb 100%);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* floating confetti effect */
+    body::before {
+      content: "🎉";
+      font-size: 120px;
+      position: absolute;
+      top: 20px;
+      left: -30px;
+      opacity: 0.1;
+      pointer-events: none;
+      transform: rotate(-15deg);
+    }
+
+    body::after {
+      content: "🎈";
+      font-size: 140px;
+      position: absolute;
+      bottom: 20px;
+      right: -20px;
+      opacity: 0.1;
+      pointer-events: none;
+      transform: rotate(10deg);
+    }
+
+    /* main card */
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      border-radius: 3rem;
+      padding: 3rem 2.5rem;
+      text-align: center;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2), 0 0 0 1px rgba(255, 255, 255, 0.5);
+      max-width: 550px;
+      width: 100%;
+      transition: transform 0.3s ease;
+      animation: floatIn 0.6s ease-out;
+    }
+
+    .card:hover {
+      transform: scale(1.02);
+    }
+
+    h1 {
+      font-family: 'Pacifico', cursive;
+      font-size: 2.8rem;
+      background: linear-gradient(125deg, #ff6b6b, #feca57, #ff9ff3);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      margin-bottom: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    h1 i {
+      background: none;
+      color: #ff9f43;
+      font-size: 2.5rem;
+      background-clip: unset;
+      -webkit-background-clip: unset;
+    }
+
+    .subtitle {
+      color: #c44536;
+      font-size: 1rem;
+      font-weight: 500;
+      margin-bottom: 2rem;
+      background: #fff0e6;
+      display: inline-block;
+      padding: 0.5rem 1.2rem;
+      border-radius: 2rem;
+    }
+
+    /* custom link button */
+    .btn-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 1rem;
+      background: linear-gradient(95deg, #ff6b6b, #ee5a24);
+      padding: 1rem 2.2rem;
+      border-radius: 3rem;
+      text-decoration: none;
+      color: white;
+      font-weight: 600;
+      font-size: 1.2rem;
+      transition: all 0.3s;
+      box-shadow: 0 8px 18px rgba(238, 90, 36, 0.3);
+      margin-top: 0.5rem;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-link i {
+      font-size: 1.3rem;
+      transition: transform 0.2s;
+    }
+
+    .btn-link:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 24px rgba(238, 90, 36, 0.4);
+      background: linear-gradient(95deg, #ff7e5e, #ff6b3d);
+    }
+
+    .btn-link:hover i {
+      transform: translateX(4px);
+    }
+
+    /* extra greeting section */
+    .greeting-msg {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      color: #7f5539;
+      background: rgba(255, 250, 240, 0.8);
+      padding: 0.8rem;
+      border-radius: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      flex-wrap: wrap;
+    }
+
+    .greeting-msg i {
+      font-size: 1rem;
+      color: #f39c12;
+    }
+
+    /* balloon decorations */
+    .balloon {
+      position: absolute;
+      font-size: 2rem;
+      opacity: 0.3;
+      pointer-events: none;
+      animation: float 6s infinite ease-in-out;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+    }
+
+    @keyframes floatIn {
+      from {
+        opacity: 0;
+        transform: translateY(30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* logout btn (small, elegant) */
+    .logout-area {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+    }
+
+    .logout-btn {
+      background: rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(8px);
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 2rem;
+      color: white;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.2s;
+      border: 1px solid rgba(255,255,255,0.3);
+    }
+
+    .logout-btn:hover {
+      background: rgba(0, 0, 0, 0.8);
+      transform: scale(1.02);
+    }
+
+    @media (max-width: 550px) {
+      .card {
+        padding: 2rem 1.5rem;
+      }
+      h1 {
+        font-size: 2rem;
+      }
+      h1 i {
+        font-size: 1.8rem;
+      }
+      .btn-link {
+        padding: 0.8rem 1.6rem;
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- floating decorative balloons -->
+<div class="balloon" style="top: 10%; left: 5%; animation-duration: 7s;">🎈</div>
+<div class="balloon" style="bottom: 15%; right: 8%; animation-duration: 5s; opacity: 0.25;">🎈</div>
+<div class="balloon" style="top: 20%; right: 12%; animation-duration: 8s;">🎈</div>
+<div class="balloon" style="bottom: 25%; left: 10%; animation-duration: 6s;">🎈</div>
+
+<main>
+  <div class="card">
+    <h1>
+      <i class="fa-solid fa-cake-candles"></i>
+      Happy Birthday
+      <i class="fa-solid fa-star"></i>
+    </h1>
+    <div class="subtitle">
+      <i class="fa-regular fa-heart"></i> Special day, special you! <i class="fa-regular fa-heart"></i>
+    </div>
+    
+    <a href="page4.html" class="btn-link" id="celebrateLink">
+      <i class="fa-solid fa-envelope"></i> Click this
+    </a>
+    
+    <div class="greeting-msg">
+      <i class="fa-solid fa-gift"></i> Wishing you joy, laughter & cake!
+      <i class="fa-solid fa-champagne-glasses"></i>
+    </div>
+  </div>
+</main>
+
+<div class="logout-area">
+  <button class="logout-btn" id="logoutHomeBtn">
+    <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+  </button>
+</div>
+
+<script>
+  (function() {
+    // Optional: Show personalized greeting for user 'htak' if logged in
+    // Check sessionStorage for username from login page
+    const storedUser = sessionStorage.getItem('portal_user');
+    const subtitleDiv = document.querySelector('.subtitle');
+    const greetingDiv = document.querySelector('.greeting-msg');
+    
+    if (storedUser === 'htak') {
+      if (subtitleDiv) {
+        subtitleDiv.innerHTML = `<i class="fa-regular fa-face-smile"></i> Welcome back, ${storedUser}! Have a fantastic birthday <i class="fa-regular fa-cake"></i>`;
+      }
+      if (greetingDiv) {
+        greetingDiv.innerHTML = `<i class="fa-solid fa-gift"></i> Special celebration for ${storedUser} 🎂 Enjoy every moment! <i class="fa-solid fa-music"></i>`;
+      }
+    } else if (storedUser) {
+      // fallback for any user
+      if (subtitleDiv) {
+        subtitleDiv.innerHTML = `<i class="fa-regular fa-heart"></i> Happy Birthday, ${storedUser}! ✨`;
+      }
+    }
+    
+    // Logout functionality: clear session and redirect to login page (index.html)
+    const logoutBtn = document.getElementById('logoutHomeBtn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        sessionStorage.removeItem('portal_user');
+        // redirect to login page (assumed filename is index.html or the login page)
+        window.location.href = "index.html";
+      });
+    }
+    
+    // Optional: for the "Click this" link, if you want to preserve session before navigating to page4.html,
+    // you can also store current user data. But it's not required. Just make sure link works.
+    const celebrateLink = document.getElementById('celebrateLink');
+    if (celebrateLink) {
+      celebrateLink.addEventListener('click', function(e) {
+        // just allow navigation to page4.html (which may have its own logic)
+        console.log("Navigating to page4.html, user:", storedUser);
+        // No need to prevent default
+      });
+    }
+    
+    // Additional security: if no user is logged in and someone lands directly on home.html,
+    // we can optionally redirect them to login page (index.html).
+    // But we keep it gentle: if there's no session but referrer is empty, redirect.
+    if (!storedUser) {
+      // If no portal user is stored and we are not coming from login redirect, redirect to login.
+      // However we won't force a harsh redirect because it might be opened manually.
+      // But for safety, we check if document.referrer does NOT contain the login page.
+      if (document.referrer === '' || (!document.referrer.includes('index.html') && !document.referrer.includes('login'))) {
+        // small delay to avoid confusion
+        setTimeout(() => {
+          if (!sessionStorage.getItem('portal_user')) {
+            window.location.href = "index.html";
+          }
+        }, 100);
+      }
+    }
+  })();
+</script>
+</body>
+</html>

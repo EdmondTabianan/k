@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+<title>Birthday Surprise | Blow the Candles</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #ffe0f7 0%, #ffd0e8 100%);
+    font-family: 'Poppins', sans-serif;
+    position: relative;
+    overflow-x: hidden;
+    padding: 20px;
+  }
+
+  /* Gift Modal */
+  .gift-modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.85);
+    backdrop-filter: blur(8px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    padding: 20px;
+  }
+
+  .gift-content {
+    background: #fff0f6;
+    padding: 40px;
+    border-radius: 30px;
+    text-align: center;
+    box-shadow: 0 30px 50px rgba(255,105,180,0.4);
+    animation: modalAppear 0.5s ease;
+    max-width: 500px;
+    width: 100%;
+  }
+
+  .gift-content h1 {
+    color: #ff69b4;
+    margin-bottom: 30px;
+    font-size: clamp(1.8rem, 6vw, 2.5rem);
+  }
+
+  .gift-buttons {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .gift-btn {
+    padding: 15px 30px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    min-width: 130px;
+  }
+
+  .open-btn {
+    background: linear-gradient(135deg, #4CAF50, #45a049);
+    color: white;
+    box-shadow: 0 5px 15px rgba(76,175,80,0.3);
+  }
+
+  .open-btn:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(76,175,80,0.4);
+  }
+
+  .dont-open-btn {
+    background: linear-gradient(135deg, #ff4444, #cc0000);
+    color: white;
+    box-shadow: 0 5px 15px rgba(255,68,68,0.3);
+  }
+
+  .dont-open-btn:hover {
+    transform: translateY(-3px);
+  }
+
+  /* Cake Container - Initially Hidden */
+  .cake-container {
+    display: none;
+    position: relative;
+    text-align: center;
+    flex-direction: column;
+    align-items: center;
+    gap: 30px;
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  /* Instructions with proper spacing */
+  .instructions {
+    background: rgba(255, 255, 255, 0.96);
+    padding: 25px 30px;
+    border-radius: 30px;
+    text-align: center;
+    box-shadow: 0 15px 35px rgba(255, 105, 180, 0.25);
+    border: 2px solid #ff69b4;
+    width: 100%;
+  }
+
+  .instructions h2 {
+    color: #ff69b4;
+    margin-bottom: 15px;
+    font-size: clamp(1.4rem, 5vw, 1.8rem);
+  }
+
+  .instructions p {
+    color: #6d3d57;
+    font-size: clamp(1rem, 4vw, 1.1rem);
+    line-height: 1.5;
+  }
+
+  .mic-status {
+    margin-top: 12px;
+    padding: 8px;
+    border-radius: 40px;
+    background: #f0e6ff;
+    font-size: 0.85rem;
+    color: #9b59b6;
+    display: inline-block;
+  }
+
+  /* Cake Layers */
+  .cake {
+    position: relative;
+    width: min(320px, 85vw);
+    height: min(220px, 55vw);
+    border-radius: 0 0 30px 30px;
+    box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+    background: linear-gradient(to bottom, #ffb6c1 55%, #ff69b4 100%);
+    overflow: visible;
+    margin: 10px auto;
+  }
+
+  .icing {
+    position: absolute;
+    top: -22px;
+    left: 0;
+    width: 100%;
+    height: 45px;
+    background: #fff5f9;
+    border-radius: 50% 50% 20% 20%;
+    box-shadow: 0 8px 15px rgba(255, 182, 193, 0.4);
+    z-index: 1;
+  }
+
+  .candles {
+    position: absolute;
+    top: -65px;
+    width: 100%;
+    height: 60px;
+    z-index: 2;
+  }
+
+  .candle {
+    position: absolute;
+    width: 18px;
+    height: 55px;
+    background: linear-gradient(135deg, #fff9e6, #ffe0b5);
+    border-radius: 8px 8px 6px 6px;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    border: 1px solid #ffcc99;
+  }
+
+  .flame {
+    position: absolute;
+    top: -24px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 14px;
+    height: 28px;
+    background: radial-gradient(circle, #ffeb3b 0%, #ff9800 50%, #ff5722 100%);
+    border-radius: 50% 50% 30% 30%;
+    animation: flicker 0.25s infinite alternate;
+    box-shadow: 0 0 18px #ff9800;
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+  }
+
+  .flame.blown {
+    opacity: 0;
+    transform: translateX(-50%) scale(0.1);
+    animation: none;
+    box-shadow: none;
+  }
+
+  .flame.smoke::after {
+    content: '';
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 12px;
+    height: 20px;
+    background: rgba(160, 160, 160, 0.6);
+    border-radius: 50%;
+    animation: smokeRise 1.2s ease-out forwards;
+  }
+
+  /* Decorative elements */
+  .decoration, .sprinkle {
+    position: absolute;
+    border-radius: 50%;
+    z-index: 1;
+  }
+  .decoration { width: 12px; height: 12px; background: #ff1493; }
+  .sprinkle { width: 6px; height: 6px; background: #fff; }
+  .decoration:nth-child(1) { top: 20px; left: 25px; }
+  .decoration:nth-child(2) { top: 50px; left: 85px; background: #ff69b4; }
+  .decoration:nth-child(3) { top: 65px; left: 210px; background: #ffb6c1; }
+  .decoration:nth-child(4) { top: 35px; left: 260px; }
+  .sprinkle:nth-child(5) { top: 15px; left: 65px; }
+  .sprinkle:nth-child(6) { top: 25px; left: 160px; }
+  .sprinkle:nth-child(7) { top: 45px; left: 120px; }
+  .sprinkle:nth-child(8) { top: 55px; left: 200px; }
+
+  /* Particle effect */
+  .particle {
+    position: absolute;
+    pointer-events: none;
+    z-index: 999;
+  }
+
+  /* Greeting Modal */
+  .modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 2000;
+    padding: 20px;
+  }
+
+  .modal-content {
+    background: linear-gradient(145deg, #fff5fc, #ffeef4);
+    padding: 35px 30px;
+    border-radius: 35px;
+    text-align: center;
+    box-shadow: 0 30px 50px rgba(0,0,0,0.3);
+    animation: modalAppear 0.5s ease;
+    width: min(90%, 420px);
+    border: 2px solid #ffb7c5;
+  }
+
+  .modal-content h1 {
+    color: #ff69b4;
+    margin-bottom: 18px;
+    font-size: clamp(1.6rem, 5vw, 2.2rem);
+  }
+
+  .modal-content p {
+    color: #7a4b64;
+    font-size: 1rem;
+    margin-bottom: 28px;
+  }
+
+  .modal-content a {
+    display: inline-block;
+    padding: 12px 32px;
+    background: linear-gradient(135deg, #ff69b4, #ff3388);
+    color: white;
+    border-radius: 40px;
+    text-decoration: none;
+    font-weight: bold;
+    transition: transform 0.2s;
+  }
+
+  .modal-content a:hover {
+    transform: scale(1.05);
+  }
+
+  /* Animations */
+  @keyframes flicker {
+    0% { transform: translateX(-50%) scale(1) rotate(-2deg); opacity: 1; }
+    100% { transform: translateX(-50%) scale(1.15) rotate(2deg); opacity: 0.9; }
+  }
+
+  @keyframes smokeRise {
+    0% { opacity: 0.7; transform: translateX(-50%) translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-55px) scale(2.5); }
+  }
+
+  @keyframes modalAppear {
+    from { opacity: 0; transform: scale(0.9) translateY(-30px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+
+  /* Music control badge */
+  .music-badge {
+    position: fixed;
+    bottom: 20px;
+    left: 20px;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(8px);
+    padding: 8px 15px;
+    border-radius: 40px;
+    color: white;
+    font-size: 0.75rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    z-index: 100;
+    pointer-events: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 550px) {
+    .cake { width: 280px; height: 190px; }
+    .candle { width: 14px; height: 48px; }
+    .flame { width: 10px; height: 22px; top: -20px; }
+    .candle:nth-child(1) { left: 40px !important; }
+    .candle:nth-child(2) { left: 125px !important; }
+    .candle:nth-child(3) { left: 210px !important; }
+  }
+
+  @media (max-width: 380px) {
+    .cake { width: 260px; height: 175px; }
+    .candle:nth-child(1) { left: 35px !important; }
+    .candle:nth-child(2) { left: 115px !important; }
+    .candle:nth-child(3) { left: 195px !important; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Gift Modal -->
+<div class="gift-modal" id="giftModal">
+  <div class="gift-content">
+    <h1>🎁 Open Your Surprise 🎁</h1>
+    <div class="gift-buttons">
+      <button class="gift-btn open-btn" id="openGiftBtn">Open! 🎂</button>
+      <button class="gift-btn dont-open-btn" id="dontOpenBtn">Maybe later...</button>
+    </div>
+  </div>
+</div>
+
+<!-- Cake Container (hidden until gift opened & music playing) -->
+<div class="cake-container" id="cakeContainer">
+  <div class="instructions">
+    <h2>🎵 Listen & Then Blow! 🎵</h2>
+    <p>🎤 Music is playing. When you're ready, blow into your microphone to extinguish the candles! 🔥💨</p>
+    <div class="mic-status" id="micStatusText">🎙️ Waiting for microphone access...</div>
+  </div>
+
+  <div class="cake">
+    <div class="icing"></div>
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+    <div class="decoration"></div>
+    <div class="sprinkle"></div>
+    <div class="sprinkle"></div>
+    <div class="sprinkle"></div>
+    <div class="sprinkle"></div>
+
+    <div class="candles">
+      <div class="candle" style="left: 55px;"><div class="flame" data-candle="0"></div></div>
+      <div class="candle" style="left: 135px;"><div class="flame" data-candle="1"></div></div>
+      <div class="candle" style="left: 215px;"><div class="flame" data-candle="2"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Celebration Modal -->
+<div class="modal" id="greetingModal">
+  <div class="modal-content">
+    <h1>🎉 Happy Birthday! 🎉</h1>
+    <p>You blew out the candles! Wishing you endless joy and sweet moments! 🎂✨</p>
+    <a href="page2.html">Next →</a>
+  </div>
+</div>
+
+<div class="music-badge" id="musicBadge">
+  <i class="fa-solid fa-music"></i> <span id="musicText">🎵 Birthday tune loading...</span>
+</div>
+
+<!-- Font Awesome for icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<!-- Audio Element -->
+<audio id="backgroundMusic" loop preload="auto">
+  <source src="songs.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+(function() {
+  // DOM Elements
+  const giftModal = document.getElementById('giftModal');
+  const cakeContainer = document.getElementById('cakeContainer');
+  const backgroundMusic = document.getElementById('backgroundMusic');
+  const openBtn = document.getElementById('openGiftBtn');
+  const dontOpenBtn = document.getElementById('dontOpenBtn');
+  const micStatusSpan = document.getElementById('micStatusText');
+  const musicTextSpan = document.getElementById('musicText');
+  
+  let musicStarted = false;
+  let candlesBlown = false;
+  let mediaStream = null;
+  let audioContext = null;
+  let animationFrameId = null;
+  let blowDetected = false;
+  
+  // Helper: Update mic status
+  function updateMicStatus(text, isError = false) {
+    if (micStatusSpan) {
+      micStatusSpan.innerHTML = text;
+      micStatusSpan.style.color = isError ? '#e74c3c' : '#9b59b6';
+    }
+  }
+  
+  // Particle effects
+  function createParticles(x, y, count, color) {
+    for (let i = 0; i < count; i++) {
+      const particle = document.createElement('div');
+      particle.className = 'particle';
+      particle.style.left = x + 'px';
+      particle.style.top = y + 'px';
+      particle.style.width = Math.random() * 6 + 3 + 'px';
+      particle.style.height = particle.style.width;
+      particle.style.backgroundColor = color;
+      particle.style.borderRadius = '50%';
+      document.body.appendChild(particle);
+      
+      const angle = Math.random() * Math.PI * 2;
+      const distance = Math.random() * 60 + 30;
+      const duration = Math.random() * 800 + 500;
+      
+      particle.animate([
+        { transform: 'translate(0, 0) scale(1)', opacity: 0.9 },
+        { transform: `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance - 20}px) scale(0)`, opacity: 0 }
+      ], {
+        duration: duration,
+        easing: 'cubic-bezier(0.2, 0.9, 0.4, 1)'
+      }).onfinish = () => particle.remove();
+    }
+  }
+  
+  function createCelebrationExplosion() {
+    for (let i = 0; i < 120; i++) {
+      setTimeout(() => {
+        const x = Math.random() * window.innerWidth;
+        const y = Math.random() * window.innerHeight;
+        const colors = ['#ff69b4', '#ffeb3b', '#4caf50', '#ff9800', '#e91e63', '#9c27b0', '#03a9f4'];
+        createParticles(x, y, 2, colors[Math.floor(Math.random() * colors.length)]);
+      }, i * 25);
+    }
+  }
+  
+  // Show success modal after all candles blown
+  function showCelebrationModal() {
+    if (candlesBlown) return;
+    candlesBlown = true;
+    
+    // Stop mic detection
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+    if (audioContext) audioContext.close();
+    if (mediaStream) {
+      mediaStream.getTracks().forEach(track => track.stop());
+    }
+    
+    createCelebrationExplosion();
+    setTimeout(() => {
+      document.getElementById('greetingModal').style.display = 'flex';
+    }, 500);
+  }
+  
+  // Blow out a specific candle with effect
+  function blowOutCandle(flameElement) {
+    if (!flameElement || flameElement.classList.contains('blown')) return;
+    
+    // smoke effect class
+    flameElement.classList.add('smoke');
+    const rect = flameElement.getBoundingClientRect();
+    createParticles(rect.left + rect.width/2, rect.top + 10, 18, '#ff9800');
+    
+    setTimeout(() => {
+      flameElement.classList.add('blown');
+      flameElement.classList.remove('smoke');
+      
+      // Check if all candles are out
+      const allFlames = document.querySelectorAll('.flame');
+      const allBlown = Array.from(allFlames).every(flame => flame.classList.contains('blown'));
+      if (allBlown && !candlesBlown) {
+        showCelebrationModal();
+      }
+    }, 250);
+  }
+  
+  // Initialize microphone blow detection (only after music is playing)
+  function initMicrophoneBlowDetection() {
+    if (!cakeContainer || cakeContainer.style.display !== 'flex') return;
+    
+    navigator.mediaDevices.getUserMedia({ audio: true })
+      .then(stream => {
+        mediaStream = stream;
+        audioContext = new (window.AudioContext || window.webkitAudioContext)();
+        const source = audioContext.createMediaStreamSource(stream);
+        const analyser = audioContext.createAnalyser();
+        source.connect(analyser);
+        analyser.fftSize = 256;
+        const dataArray = new Uint8Array(analyser.frequencyBinCount);
+        
+        updateMicStatus("🎤 Microphone active! Blow towards your device 💨");
+        
+        function detectBlow() {
+          if (!cakeContainer || cakeContainer.style.display !== 'flex') return;
+          if (candlesBlown) return;
+          
+          analyser.getByteFrequencyData(dataArray);
+          let sum = 0;
+          for (let i = 0; i < dataArray.length; i++) sum += dataArray[i];
+          const avg = sum / dataArray.length;
+          
+          // Sensitivity threshold for blowing
+          const BLOW_THRESHOLD = 55;
+          if (avg > BLOW_THRESHOLD && !blowDetected) {
+            blowDetected = true;
+            // find first unblown candle
+            const remainingFlames = Array.from(document.querySelectorAll('.flame:not(.blown)'));
+            if (remainingFlames.length > 0) {
+              blowOutCandle(remainingFlames[0]);
+              // add slight haptic feedback vibe (optional)
+              if (navigator.vibrate) navigator.vibrate(50);
+            }
+            setTimeout(() => { blowDetected = false; }, 400);
+          }
+          animationFrameId = requestAnimationFrame(detectBlow);
+        }
+        
+        detectBlow();
+        
+        // Also allow clicking as fallback (nice for mobile without mic)
+        document.querySelectorAll('.flame').forEach(flame => {
+          flame.style.cursor = 'pointer';
+          flame.addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (!flame.classList.contains('blown') && !candlesBlown) {
+              blowOutCandle(flame);
+            }
+          });
+        });
+      })
+      .catch(err => {
+        console.warn('Microphone error:', err);
+        updateMicStatus("⚠️ Microphone not allowed. You can click on candles to blow them out! 🕯️", true);
+        // fallback click mode
+        document.querySelectorAll('.flame').forEach(flame => {
+          flame.style.cursor = 'pointer';
+          flame.addEventListener('click', () => {
+            if (!flame.classList.contains('blown') && !candlesBlown) {
+              blowOutCandle(flame);
+            }
+          });
+        });
+      });
+  }
+  
+  // Play music and THEN enable blowing after music starts
+  function startMusicAndThenActivateCandles() {
+    if (musicStarted) return;
+    musicStarted = true;
+    
+    backgroundMusic.volume = 0.65;
+    backgroundMusic.loop = true;
+    
+    const playPromise = backgroundMusic.play();
+    if (playPromise !== undefined) {
+      playPromise.then(() => {
+        musicTextSpan.innerHTML = "🎵 Birthday song playing! Now blow the candles! 🎂";
+        updateMicStatus("🎙️ Music is on — blow into mic! 🔥");
+        // After music is playing, activate microphone detection
+        setTimeout(() => {
+          initMicrophoneBlowDetection();
+        }, 300);
+      }).catch(error => {
+        console.log("Autoplay blocked, waiting for user gesture");
+        musicTextSpan.innerHTML = "🔊 Click anywhere to play music & start blowing";
+        // fallback: user taps anywhere to start music
+        const startMusicOnInteraction = () => {
+          backgroundMusic.play().then(() => {
+            musicTextSpan.innerHTML = "🎵 Music playing! Now blow candles! 🎤";
+            updateMicStatus("🎙️ Microphone ready — blow now!");
+            initMicrophoneBlowDetection();
+            document.removeEventListener('click', startMusicOnInteraction);
+            document.removeEventListener('touchstart', startMusicOnInteraction);
+          }).catch(e => console.log(e));
+        };
+        document.addEventListener('click', startMusicOnInteraction);
+        document.addEventListener('touchstart', startMusicOnInteraction);
+      });
+    }
+  }
+  
+  // Open Gift function - shows cake, starts music flow
+  function openGift() {
+    giftModal.style.display = 'none';
+    cakeContainer.style.display = 'flex';
+    
+    // Show animated hint
+    updateMicStatus("🎶 Get ready! Music will start and you can blow...");
+    
+    // Start music sequence (after gift opened)
+    setTimeout(() => {
+      startMusicAndThenActivateCandles();
+    }, 200);
+  }
+  
+  // Persuasion flow for "Don't Open" button
+  let refusalStage = 0;
+  
+  function updateDontOpenModal(message, btnYesText, btnNoText, yesCallback, noCallback) {
+    const giftContent = document.querySelector('.gift-content');
+    giftContent.innerHTML = `
+      <h1>${message}</h1>
+      <div class="gift-buttons">
+        <button class="gift-btn open-btn" id="persuadeYesBtn">${btnYesText}</button>
+        <button class="gift-btn dont-open-btn" id="persuadeNoBtn">${btnNoText}</button>
+      </div>
+    `;
+    document.getElementById('persuadeYesBtn').onclick = yesCallback;
+    document.getElementById('persuadeNoBtn').onclick = noCallback;
+  }
+  
+  function handleDontOpen() {
+    refusalStage++;
+    if (refusalStage === 1) {
+      updateDontOpenModal(
+        "🎁 Are you sure? There's a magical cake inside! 🎂",
+        "Yes, open it!",
+        "Still no",
+        () => openGift(),
+        () => handleDontOpen()
+      );
+    } else if (refusalStage === 2) {
+      updateDontOpenModal(
+        "🎵 It has candles, music, and you can blow them out! 💨",
+        "Open the surprise!",
+        "I'm too shy",
+        () => openGift(),
+        () => handleDontOpen()
+      );
+    } else if (refusalStage === 3) {
+      updateDontOpenModal(
+        "🎉 Last chance! The birthday fun is waiting 🎉",
+        "OPEN NOW!",
+        "Not yet...",
+        () => openGift(),
+        () => handleDontOpen()
+      );
+    } else {
+      // final auto-open after teasing
+      const giftContent = document.querySelector('.gift-content');
+      giftContent.innerHTML = `<h1>🎁 Opening gift for you! 🎁</h1><div style="font-size:3rem; margin:20px">🎂✨</div>`;
+      setTimeout(() => openGift(), 1500);
+    }
+  }
+  
+  // Event listeners for initial gift modal
+  openBtn.onclick = openGift;
+  dontOpenBtn.onclick = handleDontOpen;
+  
+  // Ensure gift modal visible initially
+  giftModal.style.display = 'flex';
+  
+  // Minor cleanup on page unload
+  window.addEventListener('beforeunload', () => {
+    if (mediaStream) mediaStream.getTracks().forEach(t => t.stop());
+    if (audioContext) audioContext.close();
+    if (animationFrameId) cancelAnimationFrame(animationFrameId);
+  });
+  
+})();
+</script>
+</body>
+</html>
